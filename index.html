@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Интервал — калькулятор доверительных интервалов</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="statistics.js"></script>
+    <script defer src="results.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#305deb" />
+            <path
+              d="M6 24C13 24 12 10 18 10S23 24 30 24M7 27H29"
+              fill="none"
+              stroke="white"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          Интервал
+        </div>
+        <button id="help">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <circle cx="10" cy="10" r="8" />
+            <path d="M7.6 8a2.4 2.4 0 1 1 3.5 2.1Q10 10.6 10 12M10 13.5v1.6" />
+          </svg>
+          Как это работает
+        </button>
+      </nav>
+    </header>
+    <main>
+      <h1>Доверительные интервалы</h1>
+      <p>Сравните четыре метода расчёта доверительного интервала для доли успехов.</p>
+      <div class="layout">
+        <aside>
+          <div class="row">
+            <h2>Параметры</h2>
+            <button id="reset">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 3v5h5M3 8a7 7 0 1 1 .6 5" />
+              </svg>
+              Сбросить
+            </button>
+          </div>
+          <label>
+            Размер выборки
+            <input id="n" type="number" min="1" max="1000000" required value="20" />
+          </label>
+          <label>
+            Число успехов
+            <input id="x" type="number" min="0" required value="16" />
+          </label>
+          <fieldset>
+            <legend>Уровень доверия, %</legend>
+            <div>
+              <label>
+                <input name="level" type="radio" value="90" />
+                90%
+              </label>
+              <label>
+                <input name="level" type="radio" value="95" checked />
+                95%
+              </label>
+              <label>
+                <input name="level" type="radio" value="99" />
+                99%
+              </label>
+              <input
+                id="custom"
+                aria-label="Свой уровень доверия в процентах"
+                placeholder="Свой"
+                inputmode="decimal"
+              />
+            </div>
+          </fieldset>
+          <label>
+            Тип интервала
+            <select id="side">
+              <option value="both">Двусторонний</option>
+              <option value="lower">Только нижняя граница</option>
+              <option value="upper">Только верхняя граница</option>
+            </select>
+          </label>
+          <p id="edgeNote" hidden></p>
+          <div role="alert" hidden></div>
+          <output></output>
+        </aside>
+        <div id="results">
+          <section>
+            <div class="row">
+              <h2>Сравнение методов</h2>
+              <span class="key">Доля успехов</span>
+            </div>
+            <div class="chart" aria-hidden="true"></div>
+          </section>
+          <section>
+            <h2>Результаты расчёта</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Метод</th>
+                  <th>Нижняя</th>
+                  <th>Верхняя</th>
+                  <th>Ширина</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </section>
+          <section id="edge" hidden>
+            <h2>
+              Сравнение при
+              <span id="extreme"></span>
+              успехов
+            </h2>
+            <p id="explain"></p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Метод</th>
+                  <th>Односторонний</th>
+                  <th>Двусторонний</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p>
+              Wald даёт нулевую ширину в обоих случаях. Это недостаток метода, а не признак полной
+              уверенности.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2>Как читать результаты</h2>
+        <button id="close-help">Закрыть</button>
+      </div>
+      <p>
+        Введите число независимых наблюдений и сколько из них завершились успехом. Точки показывают
+        долю успехов, цветные линии — доверительные интервалы. Шкала подстраивается под данные.
+      </p>
+      <p>
+        При уровне 95% ориентир для метода — охватить истинную долю в 95 из 100 повторных
+        исследований. Фактическое покрытие зависит от метода и размера выборки.
+      </p>
+      <p>
+        В поле «Свой» можно ввести уровень от 0,0001 до 99,9999%. При 0% или 100% успехов
+        дополнительная таблица сравнивает одну и ту же границу для двух типов интервала.
+      </p>
+      <p>
+        Wilson — хороший выбор для малых выборок. Wald при 0 или 100% даёт нулевую ширину, что не
+        означает полной уверенности. Adjusted Wald корректирует оценку, а Exact использует
+        биномиальное распределение.
+      </p>
+      <p>
+        Границы ограничены диапазоном 0–100%. Ширина в процентных пунктах рассчитана до округления.
+      </p>
+    </dialog>
+  </body>
+</html>
