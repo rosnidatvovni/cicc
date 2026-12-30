@@ -119,8 +119,22 @@ legend {
   font-size: 14px;
 }
 aside > label,
+.table-input,
 fieldset {
   margin: 21px 0 0;
+}
+.table-input input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  font-size: 13px;
+}
+.table-input p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.table-input button {
+  color: var(--blue);
 }
 input[type="number"],
 select {
@@ -332,6 +346,31 @@ table {
   margin-top: 14px;
   white-space: nowrap;
 }
+#batch-results {
+  min-width: 0;
+}
+#batch-summary {
+  margin: 8px 0 12px;
+}
+.table-scroll {
+  overflow: auto;
+}
+.table-scroll table {
+  margin-top: 0;
+}
+.table-scroll caption {
+  text-align: left;
+  color: var(--muted);
+}
+.table-scroll small {
+  display: block;
+  color: var(--muted);
+}
+td.row-error {
+  text-align: left;
+  color: #ac3030;
+  white-space: normal;
+}
 td,
 th {
   text-align: right;
@@ -361,14 +400,25 @@ i {
   margin-right: 9px;
 }
 dialog {
-  max-width: min(480px, 94%);
+  max-width: min(660px, 94%);
+  max-height: 90vh;
   color: inherit;
 }
 dialog::backdrop {
   background: #17243d60;
 }
 dialog p {
-  margin: 14px 0 0;
+  margin: 8px 0 0;
+}
+dialog h3 {
+  margin: 18px 0 0;
+  font-size: 16px;
+}
+dialog details {
+  margin-top: 12px;
+}
+dialog summary {
+  cursor: pointer;
 }
 [role="alert"] {
   color: #ac3030;
@@ -413,11 +463,13 @@ dialog p {
     min-width: 0;
   }
   aside > label,
+  .table-input,
   fieldset,
   output {
     margin: 0;
   }
   aside .row,
+  .table-input,
   output,
   [role="alert"] {
     grid-column: 1/-1;
@@ -431,7 +483,8 @@ dialog p {
     font-size: 18px;
   }
   fieldset,
-  aside > label:last-of-type {
+  aside > label:last-of-type,
+  #edgeNote {
     grid-column: 1/-1;
   }
   label,

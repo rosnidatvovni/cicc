@@ -5,6 +5,7 @@ const fmt = (value) =>
     maximumFractionDigits: value < 0.1 || (value > 99.9 && value < 100) ? 5 : 2,
   });
 const pct = (value) => fmt(100 * value) + "%";
+const margin = (lower, upper) => `${fmt((upper - lower) * 50)} п.п.`;
 
 function methodCell(name) {
   return `<td><i style="--c:${colors[name]}"></i>${name}</td>`;
@@ -18,10 +19,31 @@ function renderTable(ranges) {
   ${methodCell(name)}
   <td>${pct(lower)}</td>
   <td>${pct(upper)}</td>
-  <td>${fmt((upper - lower) * 100)} п.п.</td>
+  <td>${margin(lower, upper)}</td>
  </tr>`,
     )
     .join("");
+}
+
+function renderBatchResults({ loading, rows }, { level, side }) {
+  const summary = document.querySelector("#batch-summary");
+  document.querySelector("#batch-results .table-scroll").hidden = !!loading;
+  if (loading) {
+    summary.textContent = "Читаем таблицу…";
+    return;
+  }
+
+  const errors = rows.filter((row) => row.error).length;
+  summary.textContent = `Строк: ${fmt(rows.length)}. Рассчитано: ${fmt(rows.length - errors)}. С ошибками: ${fmt(errors)}.`;
+  document.querySelector("#batch-results tbody").innerHTML = rows.map(({ line, n, x, error }) => {
+    const rowHeader = `<th scope="row">${fmt(line)}</th>`;
+    if (error) return `<tr>${rowHeader}<td class="row-error" colspan="7">${error}</td></tr>`;
+
+    const cells = intervals(n, x, level, side).map(({ bounds: [lower, upper] }) =>
+      `<td>${pct(lower)}–${pct(upper)}<small>${margin(lower, upper)}</small></td>`,
+    );
+    return `<tr>${rowHeader}<td>${fmt(x)}</td><td>${fmt(n)}</td><td>${pct(x / n)}</td>${cells.join("")}</tr>`;
+  }).join("");
 }
 
 function renderEdgeComparison({ n, x, level, side }, ranges) {
